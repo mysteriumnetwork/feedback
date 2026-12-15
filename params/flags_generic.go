@@ -18,5 +18,5 @@ type Generic struct {
 func (f *Generic) Init() {
 	f.LogLevelFlag = flag.String("log-level", zerolog.DebugLevel.String(), "Service logging level")
 	f.RequestsPerSecond = flag.Float64("requestsPerSecond", 0.0166, "Maximum number of requests per second (default: 1 per minute)")
-	f.LogProxyBaseUrl = flag.String("logProxyBaseUrl", "https://mystnodes.com/support/logs", "A url which serves as proxy for accessing logs easily by support.")
+	f.LogProxyBaseUrl = flag.String("logProxyBaseUrl", "https://universe.mysterium.network/#/mmn/logs", "A url which serves as proxy for accessing logs easily by support.")
 }
