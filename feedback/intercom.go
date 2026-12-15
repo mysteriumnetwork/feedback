@@ -23,7 +23,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"path"
 	"strings"
 	"text/template"
 	"time"
@@ -88,23 +87,20 @@ Description:
 
 {{.Description}}
 
-Logs: {{.LogProxyBaseUrl}}/{{.LogKey}}
+Logs: {{.LogLink}}
 
 `
 
 // ReportIssue creates a issue message for the user in intercom
 func (rep *IntercomReporter) ReportIssue(report *Report) (conversationId string, err error) {
-	key := path.Base(report.LogURL.String())
 	templateOpts := struct {
 		Description,
 		Timestamp,
-		LogKey,
-		LogProxyBaseUrl string
+		LogLink string
 	}{
-		Description:     report.Description,
-		Timestamp:       time.Now().String(),
-		LogKey:          key,
-		LogProxyBaseUrl: rep.logProxyBaseUrl,
+		Description: report.Description,
+		Timestamp:   time.Now().String(),
+		LogLink:     logLink(rep.logProxyBaseUrl, report.LogURL),
 	}
 	var body bytes.Buffer
 	err = rep.messageTemplate.Execute(&body, templateOpts)
@@ -349,17 +345,14 @@ func (rep *IntercomReporter) createConversation(createConversationRequest *creat
 }
 
 func (rep *IntercomReporter) GetBugReportMessage(report *Report) (message string, err error) {
-	key := path.Base(report.LogURL.String())
 	templateOpts := struct {
 		Description,
 		Timestamp,
-		LogKey,
-		LogProxyBaseUrl string
+		LogLink string
 	}{
-		Description:     report.Description,
-		Timestamp:       time.Now().Format("2006-01-02 15:04:05"),
-		LogKey:          key,
-		LogProxyBaseUrl: rep.logProxyBaseUrl,
+		Description: report.Description,
+		Timestamp:   time.Now().Format("2006-01-02 15:04:05"),
+		LogLink:     logLink(rep.logProxyBaseUrl, report.LogURL),
 	}
 	var body bytes.Buffer
 	err = rep.messageTemplate.Execute(&body, templateOpts)

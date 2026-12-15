@@ -22,7 +22,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"path"
 	"strconv"
 	"strings"
 	"text/template"
@@ -85,27 +84,24 @@ const issueTemplate = `
 
 ### Logs
 
-{{.LogProxyBaseUrl}}/{{.LogKey}}
+{{.LogLink}}
 
 `
 
 // ReportIssue reports issue
 func (rep *GithubReporter) ReportIssue(report *Report) (issueId string, err error) {
-	key := path.Base(report.LogURL.String())
 	templateOpts := struct {
 		Description,
 		Email,
 		Identity,
 		Timestamp,
-		LogKey,
-		LogProxyBaseUrl string
+		LogLink string
 	}{
-		Description:     report.Description,
-		Email:           report.Email,
-		Identity:        report.NodeIdentity,
-		Timestamp:       time.Now().Format("2006-01-02 15:04:05"),
-		LogKey:          key,
-		LogProxyBaseUrl: rep.logProxyBaseUrl,
+		Description: report.Description,
+		Email:       report.Email,
+		Identity:    report.NodeIdentity,
+		Timestamp:   time.Now().Format("2006-01-02 15:04:05"),
+		LogLink:     logLink(rep.logProxyBaseUrl, report.LogURL),
 	}
 	var body bytes.Buffer
 	err = rep.issueTemplate.Execute(&body, templateOpts)
